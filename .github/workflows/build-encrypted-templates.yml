@@ -156,11 +156,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install SCons and Vulkan/MoltenVK SDK (if present)
+      - name: Install SCons and Vulkan/MoltenVK SDK
         run: |
           python3 -m pip install --upgrade pip scons
-          if [ -f "misc/scripts/install_vulkan_sdk_macos.py" ]; then
-            python3 misc/scripts/install_vulkan_sdk_macos.py || true
+          if [ -f "misc/scripts/install_vulkan_sdk_macos.sh" ]; then
+            bash misc/scripts/install_vulkan_sdk_macos.sh
           fi
 
       - name: Compile arm64 and x86_64 templates and merge universal binary
@@ -168,8 +168,8 @@ jobs:
           SCRIPT_AES256_ENCRYPTION_KEY: ${{ secrets.SCRIPT_AES256_ENCRYPTION_KEY }}
         run: |
           CORES=$(sysctl -n hw.ncpu)
-          scons -j"$CORES" platform=macos target=template_release arch=arm64 production=yes
-          scons -j"$CORES" platform=macos target=template_release arch=x86_64 production=yes
+          scons -j"$CORES" platform=macos target=template_release arch=arm64 production=yes accesskit=no angle=no
+          scons -j"$CORES" platform=macos target=template_release arch=x86_64 production=yes accesskit=no angle=no
 
           lipo -create \
             bin/godot.macos.template_release.arm64 \

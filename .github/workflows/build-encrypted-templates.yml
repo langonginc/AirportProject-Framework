@@ -56,7 +56,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential pkg-config python3-pip \
+            build-essential clang lld pkg-config python3-pip \
             libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev \
             libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev \
             libwayland-dev libxkbcommon-dev
@@ -66,9 +66,9 @@ jobs:
         env:
           SCRIPT_AES256_ENCRYPTION_KEY: ${{ secrets.SCRIPT_AES256_ENCRYPTION_KEY }}
         run: |
-          scons -j$(nproc) platform=linuxbsd target=template_release arch=x86_64 production=yes lto=none
+          scons -j$(nproc) platform=linuxbsd target=template_release arch=x86_64 production=yes use_llvm=yes linker=lld CXXFLAGS="-march=x86-64"
           mkdir -p out
-          cp bin/godot.linuxbsd.template_release.x86_64 out/linux_release.x86_64
+          cp bin/godot.linuxbsd.template_release.x86_64.llvm out/linux_release.x86_64
           strip out/linux_release.x86_64 || true
           chmod +x out/linux_release.x86_64
           ls -lh out/
